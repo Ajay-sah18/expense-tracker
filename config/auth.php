@@ -9,7 +9,7 @@ $timeout = 15 * 60; // 15 minutes in seconds
 
 // Check whether the user is logged in.
 if (!isset($_SESSION["user_id"])) {
-    header("Location: /PHP-Learning/expense-tracker/auth/login.php");
+    header("Location: /auth/login.php");
     exit;
 }
 
@@ -39,7 +39,7 @@ if (
     session_destroy();
 
     header(
-        "Location: /PHP-Learning/expense-tracker/auth/login.php?expired=1"
+        "Location: /auth/login.php?expired=1"
     );
     exit;
 }

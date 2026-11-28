@@ -1,7 +1,7 @@
 <?php
 
-require __DIR__ . "/config/auth.php";
-require __DIR__ . "/config/database.php";
+require __DIR__ . "/../config/auth.php";
+require __DIR__ . "/../config/database.php";
 
 if (empty($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
@@ -104,7 +104,7 @@ $_SESSION["success_message"] = "Expense updated successfully!";
 
 session_write_close();
 
-header("Location: /PHP-Learning/expense-tracker/view-expenses.php");
+header("Location:/view-expenses.php");
 exit;
 
     }
@@ -148,7 +148,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Expense</title>
 
-    <link rel="stylesheet" href="/PHP-Learning/expense-tracker/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
 
@@ -161,19 +161,19 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
             <p class="sidebar-label">MAIN MENU</p>
 
             <div class="nav-links">
-                <a href="/PHP-Learning/expense-tracker/dashboard.php"
+                <a href="/dashboard.php"
                    class="nav-link">Dashboard</a>
 
-                <a href="/PHP-Learning/expense-tracker/add-expense.php"
+                <a href="/add-expense.php"
                    class="nav-link">Add Expense</a>
 
-                <a href="/PHP-Learning/expense-tracker/view-expenses.php"
+                <a href="/view-expenses.php"
                    class="nav-link active">View Expenses</a>
             </div>
         </nav>
 
         <div class="sidebar-footer">
-            <a href="/PHP-Learning/expense-tracker/logout.php"
+            <a href="/logout.php"
                class="nav-link">Logout</a>
         </div>
     </aside>
@@ -299,7 +299,7 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
                         Update Expense
                     </button>
 
-                    <a href="/PHP-Learning/expense-tracker/view-expenses.php"
+                    <a href="/view-expenses.php"
                        class="button button-secondary">
                         Cancel
                     </a>

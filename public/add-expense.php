@@ -1,7 +1,7 @@
-
 <?php
-require __DIR__ . "/config/auth.php";
-require __DIR__ . "/config/database.php";
+
+require __DIR__ . "/../config/auth.php";
+require __DIR__ . "/../config/database.php";
 
 // Generate a CSRF token for the form
 if (empty($_SESSION["csrf_token"])) {
@@ -64,7 +64,7 @@ elseif (!isValidExpenseDate($date)) {
 
             // Prevent accidental duplicate submission on refresh
             header(
-                "Location: /PHP-Learning/expense-tracker/view-expenses.php?added=1"
+                "Location: /add-expense.phpview-expenses.php?added=1"
             );
             exit;
         }
@@ -79,7 +79,7 @@ elseif (!isValidExpenseDate($date)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Expense</title>
 
-    <link rel="stylesheet" href="/PHP-Learning/expense-tracker/assets/css/style.css">
+    <link rel="stylesheet" href="/add-expense.phpassets/css/style.css">
 </head>
 <body>
 
@@ -92,17 +92,17 @@ elseif (!isValidExpenseDate($date)) {
             <p class="sidebar-label">MAIN MENU</p>
 
             <div class="nav-links">
-                <a href="/PHP-Learning/expense-tracker/config/dashboard.php"
+                <a href="/add-expense.phpconfig/dashboard.php"
                    class="nav-link">
                     Dashboard
                 </a>
 
-                <a href="/PHP-Learning/expense-tracker/add-expense.php"
+                <a href="/add-expense.phpadd-expense.php"
                    class="nav-link active">
                     Add Expense
                 </a>
 
-                <a href="/PHP-Learning/expense-tracker/view-expenses.php"
+                <a href="/add-expense.phpview-expenses.php"
                    class="nav-link">
                     View Expenses
                 </a>
@@ -110,7 +110,7 @@ elseif (!isValidExpenseDate($date)) {
         </nav>
 
         <div class="sidebar-footer">
-            <a href="/PHP-Learning/expense-tracker/logout.php"
+            <a href="/add-expense.phplogout.php"
                class="nav-link">
                 Logout
             </a>
@@ -212,7 +212,7 @@ elseif (!isValidExpenseDate($date)) {
                         Add Expense
                     </button>
 
-                    <a href="/PHP-Learning/expense-tracker/config/dashboard.php"
+                    <a href="/add-expense.phpconfig/dashboard.php"
                        class="button button-secondary">
                         Cancel
                     </a>

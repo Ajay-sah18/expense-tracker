@@ -102,31 +102,75 @@ DB_PASS=
 
 **Important:** Never commit your `.env` file or share your database credentials publicly.
 
-### 5. Run the Application
 
-If you are using XAMPP, place the project inside the `htdocs` directory or configure Apache to serve the project folder.
+### 5. Configure Apache and Run the Application
 
-Open the login page in your browser:
+For security, Apache should serve the project's `public/` directory rather than the project root.
 
-```text
-http://localhost/PHP-Learning/expense-tracker/auth/login.php
+If you are using XAMPP:
+
+1. Open `C:\xampp\apache\conf\extra\httpd-vhosts.conf`.
+2. Add a virtual host configuration. Replace the example project path with your actual project path.
+
+```apache
+<VirtualHost *:80>
+    ServerName expense-tracker.test
+    DocumentRoot "C:/path/to/expense-tracker/public"
+
+    <Directory "C:/path/to/expense-tracker/public">
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
 ```
 
-Register a new account and start managing your expenses.
+3. Open the Windows hosts file as Administrator:
 
-## Project Structure
+   `C:\Windows\System32\drivers\etc\hosts`
+
+4. Add this line:
+
+```text
+127.0.0.1 expense-tracker.test
+```
+
+5. Restart Apache from the XAMPP Control Panel.
+
+Open the application in your browser:
+
+```text
+http://expense-tracker.test
+```
+
+You will be redirected to the login page. Register a new account to start using the application.
+
+### Project Structure
 
 ```text
 expense-tracker/
-|-- assets/          # CSS, JavaScript and other assets
-|-- auth/            # Login and registration
-|-- config/          # Database and authentication configuration
-|-- database/        # Database schema
-|-- src/             # Reusable PHP classes
-|-- tests/           # Existing project tests
-|-- vendor/          # Composer dependencies
-|-- .env.example     # Environment configuration template
-|-- composer.json    # Composer configuration
-|-- composer.lock    # Locked dependency versions
-|-- README.md        # Project documentation
+|-- public/              # Publicly accessible application files
+|   |-- assets/          # CSS and other public assets
+|   |-- auth/            # Login and registration pages
+|   |-- index.php        # Application entry point
+|   |-- dashboard.php    # Dashboard
+|   |-- add-expense.php  # Add expenses
+|   |-- edit-expense.php # Edit expenses
+|   |-- view-expenses.php
+|   |-- export.php       # CSV export
+|   |-- logout.php
+|   |-- .htaccess        # Public directory security rules
+|
+|-- config/              # Database and authentication configuration
+|-- database/            # Database schema
+|-- src/                 # Reusable PHP classes
+|-- tests/               # Existing project tests
+|-- vendor/              # Composer dependencies
+|-- .env                 # Private environment configuration (not committed)
+|-- .env.example         # Environment configuration template
+|-- composer.json        # Composer configuration
+|-- composer.lock        # Locked dependency versions
+|-- README.md            # Project documentation
 ```
+
+**Security note:** The `public/` directory is the web server's document root. Configuration files, environment variables, Composer files, database files, and other private project resources remain outside it.

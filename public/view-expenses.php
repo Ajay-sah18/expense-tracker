@@ -1,7 +1,7 @@
 <?php
 
-require __DIR__ . "/config/auth.php";
-require __DIR__ . "/config/database.php";
+require __DIR__ . "/../config/auth.php";
+require __DIR__ . "/../config/database.php";
 
 if(empty($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
@@ -39,7 +39,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         ]);
     }
 
-    header("Location: /PHP-Learning/expense-tracker/view-expenses.php");
+    header("Location:/view-expenses.php");
     exit;
 }
 
@@ -185,7 +185,7 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Expenses</title>
-    <link rel="stylesheet" href="/PHP-Learning/expense-tracker/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
 <body>
@@ -198,22 +198,22 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
             <p class="sidebar-label">MAIN MENU</p>
 
             <div class="nav-links">
-                <a href="/PHP-Learning/expense-tracker/dashboard.php" class="nav-link">
+                <a href="/dashboard.php" class="nav-link">
                     Dashboard
                 </a>
 
-                <a href="/PHP-Learning/expense-tracker/add-expense.php" class="nav-link">
+                <a href="/add-expense.php" class="nav-link">
                     Add Expense
                 </a>
 
-                <a href="/PHP-Learning/expense-tracker/view-expenses.php" class="nav-link active">
+                <a href="/view-expenses.php" class="nav-link active">
                     View Expenses
                 </a>
             </div>
         </nav>
 
         <div class="sidebar-footer">
-            <a href="/PHP-Learning/expense-tracker/logout.php" class="nav-link">
+            <a href="/logout.php" class="nav-link">
                 Logout
             </a>
         </div>
@@ -227,7 +227,7 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
         <p class="page-subtitle">Search, filter, and manage your expenses.</p>
     </div>
 
-    <a href="/PHP-Learning/expense-tracker/export.php"
+    <a href="/export.php"
        class="button button-secondary">
         Export Expenses (CSV)
     </a>
@@ -356,7 +356,7 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="table-actions">
                                     <a
                                         class="button button-secondary"
-                                        href="/PHP-Learning/expense-tracker/edit-expense.php?id=<?= (int) $expense['id'] ?>"
+                                        href="/edit-expense.php?id=<?= (int) $expense['id'] ?>"
                                     >Edit</a>
 
                                     <form method="POST" action="" class="delete-form">
@@ -408,7 +408,7 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
     </div>
     <?php endif; ?>
 <p>
-    <a href="/PHP-Learning/expense-tracker/config/dashboard.php">
+    <a href="/dashboard.php">
         Back to Dashboard
 </a>
 </p>

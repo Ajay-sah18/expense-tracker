@@ -1,5 +1,6 @@
 <?php
-require "../config/database.php";
+
+require __DIR__ . "/../../config/database.php";
 
 $message = "";
 $messageType = "";
@@ -41,7 +42,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             $message = "Registration successful!";
             $messageType = "success";
 
-            header("Location: /PHP-Learning/expense-tracker/auth/login.php");
+            header("Location: /auth/login.php");
             exit;
 
         } catch (PDOException $e) {
@@ -67,7 +68,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register | Expense Tracker</title>
 
-    <link rel="stylesheet" href="/PHP-Learning/expense-tracker/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body class="auth-page">
 
@@ -170,7 +171,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <p class="auth-footer">
                 Already have an account?
-                <a href="/PHP-Learning/expense-tracker/auth/login.php">
+                <a href="/auth/login.php">
                     Login here
                 </a>
             </p>

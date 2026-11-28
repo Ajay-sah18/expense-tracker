@@ -1,8 +1,7 @@
-
 <?php
 
-require __DIR__ . "/config/auth.php";
-require __DIR__ . "/config/database.php";
+require __DIR__ . "/../config/auth.php";
+require __DIR__ . "/../config/database.php";
 
 // Fetch only the logged-in user's expenses.
 $exportData = $pdo->prepare(

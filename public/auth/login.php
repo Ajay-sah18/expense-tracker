@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-require "../config/database.php";
+require __DIR__ . "/../../config/database.php";
 
 $message = "";
 
@@ -31,7 +31,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $_SESSION["user_name"] = $user["name"];
     $_SESSION["last_activity"] = time();
 
-     header("Location: /PHP-Learning/expense-tracker/config/dashboard.php");
+     header("Location: /dashboard.php");
      exit;
 
         } else {
@@ -51,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | Expense Tracker</title>
 
-    <link rel="stylesheet" href="/PHP-Learning/expense-tracker/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body class="auth-page">
 
@@ -143,7 +143,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
             <p class="auth-footer">
                 Don't have an account?
-                <a href="/PHP-Learning/expense-tracker/auth/register.php">
+                <a href="/auth/register.php">
                     Register here
                 </a>
             </p>

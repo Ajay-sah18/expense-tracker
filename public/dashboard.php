@@ -1,9 +1,9 @@
 
 <?php
 
-require __DIR__ ."/auth.php";
+require __DIR__ . "/../config/auth.php";
 
-require __DIR__ ."/database.php";
+require __DIR__ . "/../config/database.php";
 
 $totalStatement = $pdo->prepare(
     "SELECT SUM(amount) FROM expenses
@@ -86,7 +86,7 @@ $chartData = json_encode(
 <head>
     <meta charset="UTF-8">
     <title>Expense Tracker Dashboard</title>
-    <link rel="stylesheet" href="/PHP-Learning/expense-tracker/assets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
 <body>
@@ -99,17 +99,17 @@ $chartData = json_encode(
                 <p class="sidebar-label">MAIN MENU</p>
 
                 <nav class="nav-links">
-                    <a href="/PHP-Learning/expense-tracker/config/dashboard.php"
+                    <a href="/dashboard.php"
                        class="nav-link active">
                         Dashboard
                     </a>
 
-                    <a href="/PHP-Learning/expense-tracker/add-expense.php"
+                    <a href="	/add-expense.php"
                        class="nav-link">
                         Add Expense
                     </a>
 
-                    <a href="/PHP-Learning/expense-tracker/view-expenses.php"
+                    <a href="/view-expenses.php"
                        class="nav-link">
                         View Expenses
                     </a>
@@ -117,7 +117,7 @@ $chartData = json_encode(
             </div>
 
             <div class="sidebar-footer">
-                <a href="/PHP-Learning/expense-tracker/logout.php"
+                <a href="/logout.php"
                    class="nav-link">
                     Logout
                 </a>
@@ -134,7 +134,7 @@ $chartData = json_encode(
                         <?= htmlspecialchars($_SESSION["user_name"], ENT_QUOTES, "UTF-8") ?>!
                     </p>
                 </div>
-                <a href="/PHP-Learning/expense-tracker/add-expense.php"
+                <a href="	/add-expense.php"
    class="button">
     + Add Expense
 </a>
