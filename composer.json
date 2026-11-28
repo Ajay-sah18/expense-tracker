@@ -35,6 +35,9 @@
     "fix-style": "phpcbf src"
     },
     "require": {
-        "vlucas/phpdotenv": "^5.8"
+    "php": "^8.2",
+    "ext-pdo": "*",
+    "ext-pdo_mysql": "*",
+    "vlucas/phpdotenv": "^5.8"
     }
 }
