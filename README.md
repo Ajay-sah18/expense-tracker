@@ -85,10 +85,18 @@ composer install
 
 ### 4. Configure Environment Variables
 
-Create your own `.env` file by copying `.env.example`:
+Create your own `.env` file by copying `.env.example`.
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux/macOS:**
 
 ```bash
-copy .env.example .env
+cp .env.example .env
 ```
 
 Open `.env` and update the database credentials according to your local MySQL configuration:
@@ -100,8 +108,7 @@ DB_USER=root
 DB_PASS=
 ```
 
-**Important:** Never commit your `.env` file or share your database credentials publicly.
-
+**Important:** Never commit your `.env` file or share your database credentials publicly. The `.env` file is excluded from Git through `.gitignore`.
 
 ### 5. Configure Apache and Run the Application
 
@@ -125,17 +132,18 @@ If you are using XAMPP:
 </VirtualHost>
 ```
 
-3. Open the Windows hosts file as Administrator:
+3. Make sure Apache's virtual-host configuration is enabled in `httpd.conf`.
+4. Open the Windows hosts file as Administrator:
 
    `C:\Windows\System32\drivers\etc\hosts`
 
-4. Add this line:
+5. Add this line:
 
 ```text
 127.0.0.1 expense-tracker.test
 ```
 
-5. Restart Apache from the XAMPP Control Panel.
+6. Restart Apache from the XAMPP Control Panel.
 
 Open the application in your browser:
 
@@ -163,14 +171,20 @@ expense-tracker/
 |
 |-- config/              # Database and authentication configuration
 |-- database/            # Database schema
-|-- src/                 # Reusable PHP classes
+|-- src/                 # Reusable PHP classes and services
 |-- tests/               # Existing project tests
-|-- vendor/              # Composer dependencies
+|-- vendor/              # Composer dependencies (generated)
 |-- .env                 # Private environment configuration (not committed)
 |-- .env.example         # Environment configuration template
+|-- .gitignore           # Git ignore rules
 |-- composer.json        # Composer configuration
 |-- composer.lock        # Locked dependency versions
+|-- phpcs.xml            # PHP CodeSniffer configuration
+|-- phpunit.xml          # PHPUnit configuration
+|-- LICENSE              # Project license
 |-- README.md            # Project documentation
 ```
 
-**Security note:** The `public/` directory is the web server's document root. Configuration files, environment variables, Composer files, database files, and other private project resources remain outside it.
+**Note:** `test-connection.php` is a local PDO learning file. It is excluded from Git and is not required to run the application.
+
+**Security note:** The `public/` directory is the web server's document root. Configuration files, environment variables, Composer files, database files, tests, and other private project resources remain outside it.
