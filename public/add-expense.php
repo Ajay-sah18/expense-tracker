@@ -64,7 +64,7 @@ elseif (!isValidExpenseDate($date)) {
 
             // Prevent accidental duplicate submission on refresh
             header(
-                "Location: /add-expense.phpview-expenses.php?added=1"
+                "Location: /view-expenses.php?added=1"
             );
             exit;
         }
@@ -79,7 +79,7 @@ elseif (!isValidExpenseDate($date)) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Add Expense</title>
 
-    <link rel="stylesheet" href="/add-expense.phpassets/css/style.css">
+    <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
 
@@ -92,17 +92,17 @@ elseif (!isValidExpenseDate($date)) {
             <p class="sidebar-label">MAIN MENU</p>
 
             <div class="nav-links">
-                <a href="/add-expense.phpconfig/dashboard.php"
+                <a href="/dashboard.php"
                    class="nav-link">
                     Dashboard
                 </a>
 
-                <a href="/add-expense.phpadd-expense.php"
+                <a href="/add-expense.php"
                    class="nav-link active">
                     Add Expense
                 </a>
 
-                <a href="/add-expense.phpview-expenses.php"
+                <a href="/view-expenses.php"
                    class="nav-link">
                     View Expenses
                 </a>
@@ -110,7 +110,7 @@ elseif (!isValidExpenseDate($date)) {
         </nav>
 
         <div class="sidebar-footer">
-            <a href="/add-expense.phplogout.php"
+            <a href="/logout.php"
                class="nav-link">
                 Logout
             </a>
@@ -212,7 +212,7 @@ elseif (!isValidExpenseDate($date)) {
                         Add Expense
                     </button>
 
-                    <a href="/add-expense.phpconfig/dashboard.php"
+                    <a href="/dashboard.php"
                        class="button button-secondary">
                         Cancel
                     </a>

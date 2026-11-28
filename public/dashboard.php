@@ -1,4 +1,3 @@
-
 <?php
 
 require __DIR__ . "/../config/auth.php";
@@ -104,7 +103,7 @@ $chartData = json_encode(
                         Dashboard
                     </a>
 
-                    <a href="	/add-expense.php"
+                    <a href="/add-expense.php"
                        class="nav-link">
                         Add Expense
                     </a>
