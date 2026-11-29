@@ -153,7 +153,27 @@ http://expense-tracker.test
 
 You will be redirected to the login page. Register a new account to start using the application.
 
-### Project Structure
+## Code Quality
+
+This project uses PHP_CodeSniffer (PHPCS) to check PHP code against the PSR-12 coding standard.
+
+Run the following Composer scripts from the project root:
+
+**Check coding style:**
+
+```bash
+composer check-style
+```
+
+**Automatically fix coding-style issues where possible:**
+
+```bash
+composer fix-style
+```
+
+Review any automatically modified files before committing changes.
+
+## Project Structure
 
 ```text
 expense-tracker/
