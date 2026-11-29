@@ -1,63 +1,72 @@
 <?php
 
+require_once __DIR__ . "/../../config/session.php";
 require __DIR__ . "/../../config/database.php";
 
 $message = "";
 $messageType = "";
 
+// Generate a CSRF token for the registration form.
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    // Verify the CSRF token.
+    $submittedToken = $_POST["csrf_token"] ?? "";
 
-    $name = trim($_POST["name"] ?? "");
-    $email = trim($_POST["email"] ?? "");
-    $password = $_POST["password"] ?? "";
-
-    if (empty($name) || empty($email) || empty($password)) {
-        $message = "All fields are required.";
+    if (
+        !is_string($submittedToken) ||
+        !hash_equals($_SESSION["csrf_token"], $submittedToken)
+    ) {
+        $message = "Invalid form submission. Please try again.";
         $messageType = "error";
-
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $message = "Invalid email address.";
-        $messageType = "error";
-
-    } elseif (strlen($password) < 8) {
-        $message = "Password must be at least 8 characters.";
-        $messageType = "error";
-
     } else {
-        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $name = trim($_POST["name"] ?? "");
+        $email = trim($_POST["email"] ?? "");
+        $password = $_POST["password"] ?? "";
 
-        try {
-            $statement = $pdo->prepare("
-                INSERT INTO users (name, email, password)
-                VALUES (:name, :email, :password)
-            ");
+        if (empty($name) || empty($email) || empty($password)) {
+            $message = "All fields are required.";
+            $messageType = "error";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $message = "Invalid email address.";
+            $messageType = "error";
+        } elseif (strlen($password) < 8) {
+            $message = "Password must be at least 8 characters.";
+            $messageType = "error";
+        } else {
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-            $statement->execute([
-                "name" => $name,
-                "email" => $email,
-                "password" => $hashedPassword
-            ]);
+            try {
+                $statement = $pdo->prepare("
+                    INSERT INTO users (name, email, password)
+                    VALUES (:name, :email, :password)
+                ");
 
-            $message = "Registration successful!";
-            $messageType = "success";
+                $statement->execute([
+                    "name" => $name,
+                    "email" => $email,
+                    "password" => $hashedPassword
+                ]);
 
-            header("Location: /auth/login.php");
-            exit;
+                $message = "Registration successful!";
+                $messageType = "success";
 
-        } catch (PDOException $e) {
-            if (isset($e->errorInfo[1]) && $e->errorInfo[1] === 1062) {
-                $message = "This email is already registered. Please use another email.";
-                $messageType = "error";
-            } else {
-                error_log($e->getMessage());
-                $message = "Registration failed. Please try again later.";
-                $messageType = "error";
+                header("Location: /auth/login.php");
+                exit;
+            } catch (PDOException $e) {
+                if (isset($e->errorInfo[1]) && $e->errorInfo[1] === 1062) {
+                    $message = "This email is already registered. Please use another email.";
+                    $messageType = "error";
+                } else {
+                    error_log($e->getMessage());
+                    $message = "Registration failed. Please try again later.";
+                    $messageType = "error";
+                }
             }
         }
     }
-
-
 }
 ?>
 
@@ -82,7 +91,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </p>
             </div>
 
-            <?php if ($message !== ""): ?>
+            <?php if ($message !== "") : ?>
                 <div class="auth-message <?= $messageType === 'success' ? 'auth-message-success' : '' ?>"
                      role="status">
                     <?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?>
@@ -90,6 +99,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php endif; ?>
 
             <form method="POST" class="auth-form">
+                <input
+              type="hidden"
+              name="csrf_token"
+              value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+             >
 
                 <div class="form-group">
                     <label for="name">Full Name</label>

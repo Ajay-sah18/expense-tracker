@@ -5,36 +5,51 @@ require __DIR__ . "/../../config/database.php";
 
 $message = "";
 
+// Generate a CSRF token for the login form.
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
 if (isset($_GET["expired"]) && $_GET["expired"] === "1") {
     $message = "Your session expired due to inactivity. Please log in again.";
 }
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $email = $_POST["email"] ?? "";
-    $password = $_POST["password"] ?? "";
+    // Verify the CSRF token.
+    $submittedToken = $_POST["csrf_token"] ?? "";
 
-    $stmt = $pdo->prepare(
-        "SELECT id, name, email, password
-        FROM users WHERE email = :email"
-    );
-
-    $stmt->execute([
-        "email" => $email
-    ]);
-
-    $user = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    if ($user && password_verify($password, $user["password"])) {
-        session_regenerate_id(true);
-
-        $_SESSION["user_id"] = $user["id"];
-        $_SESSION["user_name"] = $user["name"];
-        $_SESSION["last_activity"] = time();
-
-        header("Location: /dashboard.php");
-        exit;
+    if (
+        !is_string($submittedToken) ||
+        !hash_equals($_SESSION["csrf_token"], $submittedToken)
+    ) {
+        $message = "Invalid form submission. Please try again.";
     } else {
-        $message = "Invalid email or password.";
+        $email = $_POST["email"] ?? "";
+        $password = $_POST["password"] ?? "";
+
+        $stmt = $pdo->prepare(
+            "SELECT id, name, email, password
+            FROM users WHERE email = :email"
+        );
+
+        $stmt->execute([
+            "email" => $email
+        ]);
+
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        if ($user && password_verify($password, $user["password"])) {
+            session_regenerate_id(true);
+
+            $_SESSION["user_id"] = $user["id"];
+            $_SESSION["user_name"] = $user["name"];
+            $_SESSION["last_activity"] = time();
+
+            header("Location: /dashboard.php");
+            exit;
+        } else {
+            $message = "Invalid email or password.";
+        }
     }
 }
 
@@ -71,6 +86,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php endif; ?>
 
             <form method="POST" class="auth-form">
+                <input
+    type="hidden"
+    name="csrf_token"
+    value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+>
 
                 <div class="form-group">
                     <label for="email">Email Address</label>
