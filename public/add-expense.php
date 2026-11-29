@@ -11,7 +11,6 @@ if (empty($_SESSION["csrf_token"])) {
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
     // Verify the CSRF token
     $submittedToken = $_POST["csrf_token"] ?? "";
 
@@ -27,48 +26,45 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         $date = $_POST["date"] ?? "";
 
 
-// Validate the title
-if (!isValidExpenseTitle($expense)) {
-    $error = "Expense title cannot be empty.";
-}
-// Validate the amount
-elseif (!isValidExpenseAmount($amount)) {
-    $error = "Amount must be greater than zero.";
-}
-// Validate the category
-elseif (!isValidExpenseCategoryForExpense($category)) {
-    $error = "Please select a valid expense category.";
-}
-// Validate the date
-elseif (!isValidExpenseDate($date)) {
-    $error = "Please enter a valid expense date.";
-}
+        // Validate the title
+        if (!isValidExpenseTitle($expense)) {
+            $error = "Expense title cannot be empty.";
+        } elseif (!isValidExpenseAmount($amount)) {
+            // Validate the amount
+            $error = "Amount must be greater than zero.";
+        } elseif (!isValidExpenseCategoryForExpense($category)) {
+            // Validate the category
+            $error = "Please select a valid expense category.";
+        } elseif (!isValidExpenseDate($date)) {
+            // Validate the date
+            $error = "Please enter a valid expense date.";
         }
+    }
 
         // Save the expense if validation succeeds
-        if ($error === "") {
-            $expenseStatement = $pdo->prepare(
-                "INSERT INTO expenses
+    if ($error === "") {
+        $expenseStatement = $pdo->prepare(
+            "INSERT INTO expenses
                 (user_id, title, amount, category, expense_date)
                 VALUES
                 (:user_id, :title, :amount, :category, :expense_date)"
-            );
+        );
 
-            $expenseStatement->execute([
-                "user_id" => $_SESSION["user_id"],
-                "title" => $expense,
-                "amount" => $amount,
-                "category" => $category,
-                "expense_date" => $date
-            ]);
+        $expenseStatement->execute([
+            "user_id" => $_SESSION["user_id"],
+            "title" => $expense,
+            "amount" => $amount,
+            "category" => $category,
+            "expense_date" => $date
+        ]);
 
-            // Prevent accidental duplicate submission on refresh
-            header(
-                "Location: /view-expenses.php?added=1"
-            );
-            exit;
-        }
+        // Prevent accidental duplicate submission on refresh
+        header(
+            "Location: /view-expenses.php?added=1"
+        );
+        exit;
     }
+}
 
 ?>
 
@@ -110,10 +106,17 @@ elseif (!isValidExpenseDate($date)) {
         </nav>
 
         <div class="sidebar-footer">
-            <a href="/logout.php"
-               class="nav-link">
-                Logout
-            </a>
+            <form method="POST" action="/logout.php">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+    >
+
+    <button type="submit" class="nav-link">
+        Logout
+    </button>
+</form>
         </div>
     </aside>
 
@@ -128,7 +131,7 @@ elseif (!isValidExpenseDate($date)) {
             </div>
         </div>
 
-        <?php if ($error !== ""): ?>
+        <?php if ($error !== "") : ?>
             <div class="alert-error">
                 <?= htmlspecialchars($error, ENT_QUOTES, "UTF-8") ?>
             </div>

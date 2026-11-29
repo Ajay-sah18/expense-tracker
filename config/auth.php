@@ -43,3 +43,8 @@ if (
 
 // Record the current activity time.
 $_SESSION["last_activity"] = time();
+
+// Generate a CSRF token if one does not exist.
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}

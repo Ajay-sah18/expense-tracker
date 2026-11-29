@@ -10,13 +10,12 @@ if (empty($_SESSION["csrf_token"])) {
 //Read the expense ID from the URL.
 $expenseId = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
-if ($expenseId === false || $expenseId === null || $expenseId <= 0){
+if ($expenseId === false || $expenseId === null || $expenseId <= 0) {
     exit("Invalid expense ID.");
 }
 
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
     $submittedToken = $_POST["csrf_token"] ?? "";
 
     if (
@@ -100,13 +99,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             ":user_id" => $_SESSION["user_id"]
         ]);
 
-$_SESSION["success_message"] = "Expense updated successfully!";
+        $_SESSION["success_message"] = "Expense updated successfully!";
 
-session_write_close();
+        session_write_close();
 
-header("Location:/view-expenses.php");
-exit;
-
+        header("Location:/view-expenses.php");
+        exit;
     }
 }
 
@@ -126,7 +124,7 @@ $expense = $expenseStatement->fetch(PDO::FETCH_ASSOC);
 
 //Stop if the expense doesn't exist or belongs to another user.
 
-if(!$expense) {
+if (!$expense) {
     http_response_code(404);
     exit("Expense not found.");
 }
@@ -173,8 +171,17 @@ if ($_SERVER["REQUEST_METHOD"] !== "POST") {
         </nav>
 
         <div class="sidebar-footer">
-            <a href="/logout.php"
-               class="nav-link">Logout</a>
+           <form method="POST" action="/logout.php">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+    >
+
+    <button type="submit" class="nav-link">
+        Logout
+    </button>
+</form>
         </div>
     </aside>
 

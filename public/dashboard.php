@@ -116,10 +116,17 @@ $chartData = json_encode(
             </div>
 
             <div class="sidebar-footer">
-                <a href="/logout.php"
-                   class="nav-link">
-                    Logout
-                </a>
+                <form method="POST" action="/logout.php">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+    >
+
+    <button type="submit" class="nav-link">
+        Logout
+    </button>
+</form>
             </div>
         </aside>
 
@@ -133,7 +140,7 @@ $chartData = json_encode(
                         <?= htmlspecialchars($_SESSION["user_name"], ENT_QUOTES, "UTF-8") ?>!
                     </p>
                 </div>
-                <a href="	/add-expense.php"
+                <a href="   /add-expense.php"
    class="button">
     + Add Expense
 </a>
@@ -172,23 +179,22 @@ $chartData = json_encode(
 
         <div class="category-list">
             <?php
-$maxCategoryExpense = 0;
+            $maxCategoryExpense = 0;
 
-foreach ($categories as $category) {
-    $categoryAmount = (float) $category["total_amount"];
+            foreach ($categories as $category) {
+                $categoryAmount = (float) $category["total_amount"];
 
-    if ($categoryAmount > $maxCategoryExpense) {
-        $maxCategoryExpense = $categoryAmount;
-    }
-}
-?>
+                if ($categoryAmount > $maxCategoryExpense) {
+                    $maxCategoryExpense = $categoryAmount;
+                }
+            }
+            ?>
 
 <div class="category-list">
-    <?php if (empty($categories)): ?>
+    <?php if (empty($categories)) : ?>
         <p class="empty-state">No expenses recorded yet.</p>
-    <?php else: ?>
-        <?php foreach ($categories as $category): ?>
-
+    <?php else : ?>
+        <?php foreach ($categories as $category) : ?>
             <?php
             $categoryAmount = (float) $category["total_amount"];
 
@@ -202,10 +208,10 @@ foreach ($categories as $category) {
                 <div class="category-info">
                     <span class="category-name">
                         <?= htmlspecialchars(
-    ucwords(strtolower($category["category"])),
-    ENT_QUOTES,
-    "UTF-8"
-) ?>
+                            ucwords(strtolower($category["category"])),
+                            ENT_QUOTES,
+                            "UTF-8"
+                        ) ?>
                     </span>
 
                     <span class="category-amount">

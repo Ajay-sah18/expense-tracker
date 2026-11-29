@@ -3,20 +3,19 @@
 require __DIR__ . "/../config/auth.php";
 require __DIR__ . "/../config/database.php";
 
-if(empty($_SESSION["csrf_token"])) {
+if (empty($_SESSION["csrf_token"])) {
     $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
 }
 
 //Process the delete form.
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-
-  if (
-    !isset($_POST["csrf_token"], $_SESSION["csrf_token"]) ||
-    !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
-  ) {
-    http_response_code(403);
-    exit("Invalid CSRF token. Request rejected.");
-  }
+    if (
+        !isset($_POST["csrf_token"], $_SESSION["csrf_token"]) ||
+        !hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"])
+    ) {
+        http_response_code(403);
+        exit("Invalid CSRF token. Request rejected.");
+    }
 
     $expenseId = filter_input(
         INPUT_POST,
@@ -25,7 +24,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     );
 
     if ($expenseId !== false && $expenseId !== null && $expenseId > 0) {
-
         // Create the prepared statement first.
         $deleteStatement = $pdo->prepare(
             "DELETE FROM expenses
@@ -45,7 +43,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
 $search = trim($_GET["search"] ?? "");
 $category = trim($_GET["category"] ?? "");
-$fromDate = trim($_GET["from_date"]?? "");
+$fromDate = trim($_GET["from_date"] ?? "");
 $toDate = trim($_GET["to_date"] ?? "");
 $sort = $_GET["sort"] ?? "date_desc";
 
@@ -70,7 +68,7 @@ $page = filter_input(
     FILTER_VALIDATE_INT
 );
 
-if ($page === false || $page === null || $page < 1){
+if ($page === false || $page === null || $page < 1) {
     $page = 1;
 }
 
@@ -89,15 +87,14 @@ if ($fromDate !== "") {
     }
 }
 
-if ($toDate !== ""){
+if ($toDate !== "") {
     $dateObject = DateTime::CreateFromFormat("!Y-m-d", $toDate);
 
     if (
         !$dateObject ||
         $dateObject->format("Y-m-d") !== $toDate
     ) {
-    $dateErrors[] = "Please enter a valid To date.";
-
+        $dateErrors[] = "Please enter a valid To date.";
     }
 }
 
@@ -107,73 +104,71 @@ if (
     empty($dateErrors) &&
     $fromDate > $toDate
 ) {
-
     $dateErrors[] = "From date cannot be later than To date.";
 }
 
 if (empty($dateErrors)) {
-
-$sql = "SELECT * FROM expenses WHERE user_id = :user_id";
-$params = [
+    $sql = "SELECT * FROM expenses WHERE user_id = :user_id";
+    $params = [
     ":user_id" => $_SESSION["user_id"]
-];
+    ];
 
-if($search !== "") {
-    $sql .= " AND title LIKE :search";
-    $params[":search"] = "%" . $search . "%";
-}
+    if ($search !== "") {
+        $sql .= " AND title LIKE :search";
+        $params[":search"] = "%" . $search . "%";
+    }
 
-if ($category !== "") {
-    $sql .= " AND category = :category";
-    $params[":category"] = $category;
-}
+    if ($category !== "") {
+        $sql .= " AND category = :category";
+        $params[":category"] = $category;
+    }
 
-if ($fromDate !== "") {
-    $sql .= " AND expense_date >= :from_date";
-    $params[":from_date"] = $fromDate;
-}
-if ($toDate !== "") {
-    $sql .= " AND expense_date <= :to_date";
-    $params[":to_date"] = $toDate;
-}
+    if ($fromDate !== "") {
+        $sql .= " AND expense_date >= :from_date";
+        $params[":from_date"] = $fromDate;
+    }
+    if ($toDate !== "") {
+        $sql .= " AND expense_date <= :to_date";
+        $params[":to_date"] = $toDate;
+    }
 
-$sql .= " ORDER BY " . $allowedSorts[$sort];
+    $sql .= " ORDER BY " . $allowedSorts[$sort];
 
-$countSql = str_replace(
-    "SELECT *",
-    "SELECT COUNT(*)",
-    $sql
-);
+    $countSql = str_replace(
+        "SELECT *",
+        "SELECT COUNT(*)",
+        $sql
+    );
 
-$countStatement = $pdo->prepare($countSql);
-$countStatement->execute($params);
+    $countStatement = $pdo->prepare($countSql);
+    $countStatement->execute($params);
 
-$totalExpenses = $countStatement->fetchColumn();
-$totalPages = (int) ceil($totalExpenses / $limit);
+    $totalExpenses = $countStatement->fetchColumn();
+    $totalPages = (int) ceil($totalExpenses / $limit);
 
-$sql .= " LIMIT :limit OFFSET :offset";
-$params[":limit"] = $limit;
-$params[":offset"] = $offset;
+    $sql .= " LIMIT :limit OFFSET :offset";
+    $params[":limit"] = $limit;
+    $params[":offset"] = $offset;
 
-$expenseStatement = $pdo->prepare($sql);
-$expenseStatement->bindValue(
-    ":user_id",
-    $_SESSION["user_id"],
-    PDO::PARAM_INT
-);
+    $expenseStatement = $pdo->prepare($sql);
+    $expenseStatement->bindValue(
+        ":user_id",
+        $_SESSION["user_id"],
+        PDO::PARAM_INT
+    );
 // Bind pagination values as integers
-$expenseStatement->bindValue(":limit", $limit, PDO::PARAM_INT);
-$expenseStatement->bindValue(":offset", $offset, PDO::PARAM_INT);
+    $expenseStatement->bindValue(":limit", $limit, PDO::PARAM_INT);
+    $expenseStatement->bindValue(":offset", $offset, PDO::PARAM_INT);
 
 // Bind any remaining filter parameters
-foreach ($params as $key => $value) {
-    if ($key !== ":user_id" && $key !== ":limit" && $key !== ":offset") {
-        $expenseStatement->bindValue($key, $value);
+    foreach ($params as $key => $value) {
+        if ($key !== ":user_id" && $key !== ":limit" && $key !== ":offset") {
+            $expenseStatement->bindValue($key, $value);
+        }
     }
-}
 
-$expenseStatement->execute();
-$expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
+    $expenseStatement->execute();
+    $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
 } else {
     $expenses = [];
 }
@@ -213,9 +208,17 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
         </nav>
 
         <div class="sidebar-footer">
-            <a href="/logout.php" class="nav-link">
-                Logout
-            </a>
+            <form method="POST" action="/logout.php">
+    <input
+        type="hidden"
+        name="csrf_token"
+        value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+    >
+
+    <button type="submit" class="nav-link">
+        Logout
+    </button>
+</form>
         </div>
     </aside>
 
@@ -235,13 +238,13 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
 
 
 
-         <?php if (!empty($dateErrors)): ?>
+         <?php if (!empty($dateErrors)) : ?>
     <div style="color: red; margin-bottom: 15px;">
-        <?php foreach ($dateErrors as $error): ?>
+                <?php foreach ($dateErrors as $error) : ?>
             <p><?= htmlspecialchars($error, ENT_QUOTES, "UTF-8") ?></p>
-        <?php endforeach; ?>
+                <?php endforeach; ?>
     </div>
-<?php endif; ?>
+         <?php endif; ?>
 
 
 <section class="panel filter-panel">
@@ -338,18 +341,29 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
             </thead>
 
             <tbody>
-                <?php if (empty($expenses)): ?>
+                <?php if (empty($expenses)) : ?>
                     <tr>
                         <td colspan="5" class="empty-state">
                             No expenses found.
                         </td>
                     </tr>
-                <?php else: ?>
-                    <?php foreach ($expenses as $expense): ?>
+                <?php else : ?>
+                    <?php foreach ($expenses as $expense) : ?>
+                        <?php
+                        $category = ucwords(strtolower($expense["category"]));
+                        $csrfToken = htmlspecialchars(
+                            $_SESSION["csrf_token"],
+                            ENT_QUOTES,
+                            "UTF-8"
+                        );
+                        ?>
                         <tr>
                             <td><?= htmlspecialchars($expense["title"], ENT_QUOTES, "UTF-8") ?></td>
+
                             <td><?= htmlspecialchars($expense["amount"], ENT_QUOTES, "UTF-8") ?></td>
-                            <td><?= htmlspecialchars(ucwords(strtolower($expense["category"])), ENT_QUOTES, "UTF-8") ?></td>
+
+                            <td><?= htmlspecialchars($category, ENT_QUOTES, "UTF-8") ?></td>
+
                             <td><?= htmlspecialchars($expense["expense_date"], ENT_QUOTES, "UTF-8") ?></td>
 
                             <td>
@@ -369,7 +383,7 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
                                         <input
                                             type="hidden"
                                             name="csrf_token"
-                                            value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8") ?>"
+                                            value="<?= $csrfToken ?>"
                                         >
 
                                         <button type="submit" class="button button-danger">
@@ -387,11 +401,11 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
 </div>
 
 
-<?php if($totalPages > 1): ?>
+<?php if ($totalPages > 1) : ?>
     <div class="pagination">
 
-    <?php if($page > 1): ?>
-        <a href="?<?= http_build_query(array_merge($_GET, ["page" => $page -1])) ?>">
+    <?php if ($page > 1) : ?>
+        <a href="?<?= http_build_query(array_merge($_GET, ["page" => $page - 1])) ?>">
          Previous
     </a>
     <?php endif; ?>
@@ -400,13 +414,13 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
         Page <?= $page ?> of <?= $totalPages ?>
     </span>
 
-    <?php if ($page < $totalPages): ?>
+    <?php if ($page < $totalPages) : ?>
         <a href="?<?= http_build_query(array_merge($_GET, ["page" => $page + 1])) ?>">
             Next
     </a>
     <?php endif; ?>
     </div>
-    <?php endif; ?>
+<?php endif; ?>
 <p>
     <a href="/dashboard.php">
         Back to Dashboard
@@ -414,7 +428,7 @@ $expenses = $expenseStatement->fetchAll(PDO::FETCH_ASSOC);
 </p>
 
 
-<?php if (!empty($_SESSION["success_message"])): ?>
+<?php if (!empty($_SESSION["success_message"])) : ?>
     <div id="success-message" class="alert-success">
         <?= htmlspecialchars(
             $_SESSION["success_message"],
