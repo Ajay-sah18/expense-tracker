@@ -1,5 +1,5 @@
 <?php
-session_start();
+require_once __DIR__ . "/../../config/session.php";
 
 require __DIR__ . "/../../config/database.php";
 
@@ -22,22 +22,20 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         "email" => $email
     ]);
 
-   $user = $stmt->fetch(PDO::FETCH_ASSOC);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-   if ($user && password_verify($password, $user["password"])) {
-    session_regenerate_id(true);
+    if ($user && password_verify($password, $user["password"])) {
+        session_regenerate_id(true);
 
-    $_SESSION["user_id"] = $user["id"];
-    $_SESSION["user_name"] = $user["name"];
-    $_SESSION["last_activity"] = time();
+        $_SESSION["user_id"] = $user["id"];
+        $_SESSION["user_name"] = $user["name"];
+        $_SESSION["last_activity"] = time();
 
-     header("Location: /dashboard.php");
-     exit;
-
-        } else {
-
+        header("Location: /dashboard.php");
+        exit;
+    } else {
         $message = "Invalid email or password.";
-          }
+    }
 }
 
 ?>
@@ -66,7 +64,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 </p>
             </div>
 
-            <?php if ($message !== ""): ?>
+            <?php if ($message !== "") : ?>
                 <div class="auth-message">
                     <?= htmlspecialchars($message, ENT_QUOTES, "UTF-8") ?>
                 </div>
