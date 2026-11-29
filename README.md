@@ -173,6 +173,20 @@ composer fix-style
 
 Review any automatically modified files before committing changes.
 
+## Screenshots
+
+### Dashboard
+
+![Expense Tracker Dashboard](screenshots/dashboard.png)
+
+### View Expenses
+
+![View Expenses](screenshots/view-expenses.png)
+
+### Login
+
+![Login Page](screenshots/login.png)
+
 ## Project Structure
 
 ```text
